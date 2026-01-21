@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Learning System with Progress Tracking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .section {
+            margin: 25px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        
+        .section h3 {
+            margin-top: 0;
+            color: #555;
+        }
+        
+        .file-management {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        input[type="text"], textarea {
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin: 5px;
+            font-family: Arial, sans-serif;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        #wordInput {
+            width: 200px;
+        }
+        
+        #meaningInput {
+            width: 300px;
+            height: 60px;
+            resize: vertical;
+        }
+        
+        #guessInput {
+            width: 250px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+        
+        #filenameInput {
+            width: 200px;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .import-btn {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: white;
+            background-color: #795548;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+        
+        .import-btn:hover {
+            background-color: #5D4037;
+        }
+        
+        button {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+        
+        .generate-btn { background-color: #4CAF50; }
+        .generate-btn:hover { background-color: #45a049; }
+        
+        .check-btn { background-color: #2196F3; }
+        .check-btn:hover { background-color: #1976D2; }
+        
+        .new-game-btn { background-color: #FF9800; }
+        .new-game-btn:hover { background-color: #F57C00; }
+        
+        .save-btn { background-color: #9C27B0; }
+        .save-btn:hover { background-color: #7B1FA2; }
+        
+        .export-btn { background-color: #607D8B; }
+        .export-btn:hover { background-color: #455A64; }
+        
+        .import-btn { background-color: #795548; }
+        .import-btn:hover { background-color: #5D4037; }
+        
+        .puzzle-btn { background-color: #4CAF50; }
+        .puzzle-btn:hover { background-color: #45a049; }
+        
+        .yes-btn { background-color: #4CAF50; padding: 10px 15px; }
+        .yes-btn:hover { background-color: #45a049; }
+        
+        .no-btn { background-color: #f44336; padding: 10px 15px; }
+        .no-btn:hover { background-color: #d32f2f; }
+        
+        .delete-btn { background-color: #f44336; padding: 5px 8px; font-size: 12px; }
+        .delete-btn:hover { background-color: #d32f2f; }
+        
+        .next-btn { background-color: #2196F3; }
+        .next-btn:hover { background-color: #1976D2; }
+        
+        .save-file-btn { background-color: #2E7D32; }
+        .save-file-btn:hover { background-color: #1B5E20; }
+        
+        .hint-mode-btn { background-color: #9C27B0; }
+        .hint-mode-btn:hover { background-color: #7B1FA2; }
+        
+        .mode-switch { background-color: #FF5722; }
+        .mode-switch:hover { background-color: #E64A19; }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .puzzle-section {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            min-height: 50px;
+        }
+        
+        .blanked-word {
+            font-family: 'Courier New', monospace;
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            letter-spacing: 3px;
+            margin: 15px 0;
+        }
+        
+        .flashcard {
+            background-color: #fff;
+            border: 2px solid #E91E63;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .flashcard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+        
+        .flashcard-word {
+            font-size: 28px;
+            font-weight: bold;
+            color: #E91E63;
+            margin-bottom: 20px;
+        }
+        
+        .flashcard-meaning {
+            font-size: 18px;
+            color: #555;
+            line-height: 1.6;
+            display: none;
+            margin-bottom: 20px;
+        }
+        
+        .flashcard-meaning.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .flashcard-controls {
+            display: none;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .flashcard-controls.show {
+            display: flex;
+        }
+        
+        .flashcard-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .flashcard-counter {
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .guess-section {
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .placeholder {
+            color: #999;
+            font-style: italic;
+        }
+        
+        .word-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: white;
+        }
+        
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #eee;
+        }
+        
+        .word-item:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .word-info-container {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+        
+        .word-number {
+            font-weight: bold;
+            color: #888;
+            margin-right: 12px;
+            min-width: 30px;
+            font-size: 14px;
+        }
+        
+        .word-info {
+            flex-grow: 1;
+            text-align: left;
+            cursor: pointer;
+        }
+        
+        .word-info:hover .word-text {
+            color: #4CAF50;
+        }
+        
+        .word-text {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+        
+        .word-status {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .status-known { color: #4CAF50; font-weight: bold; }
+        .status-unknown { color: #f44336; font-weight: bold; }
+        .status-new { color: #FF9800; font-weight: bold; }
+        
+        .word-actions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .empty-list {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        .notification {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .notification.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .notification.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .add-word-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Vocabulary Learning System with Progress Tracking</h1>
+        
+        <!-- File Management Section -->
+        <div class="section">
+            <h3>📁 CSV File Management</h3>
+            <p><strong>Note:</strong> Due to browser security, "Save File" downloads a new file. You'll need to replace your original file manually.</p>
+            <p>CSV format: Number, Word, Meaning, Date Added, Knowledge Status</p>
+            <div class="file-management">
+                <input type="text" id="filenameInput" placeholder="Enter filename..." value="vocabulary" onchange="updateSaveButton()">
+                <button class="save-file-btn" onclick="saveToFile()" id="saveFileBtn" title="Save progress to file">💾 Quick Save</button>
+                <button class="export-btn" onclick="exportWords()">📤 Export New</button>
+                <input type="file" id="fileInput" accept=".csv" onchange="importWords()">
+                <label for="fileInput" class="import-btn" style="cursor: pointer; display: inline-block; text-decoration: none;">📥 Import CSV</label>
+            </div>
+            <div id="lastSavedInfo" style="margin-top: 10px; font-size: 12px; color: #666; font-style: italic;"></div>
+            <div id="fileNotification"></div>
+        </div>
+        
+        <!-- Word Input Section -->
+        <div class="section">
+            <h3>➕ Add New Word</h3>
+            <div class="add-word-form">
+                <div class="form-group">
+                    <label for="wordInput">Word:</label>
+                    <input type="text" id="wordInput" placeholder="Enter word..." maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label for="meaningInput">Meaning:</label>
+                    <textarea id="meaningInput" placeholder="Enter meaning..." maxlength="200"></textarea>
+                </div>
+                <div class="form-group">
+                    <button class="save-btn" onclick="saveWord()">💾 Add & Study</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Vocabulary Stats -->
+        <div class="section">
+            <h3>📊 Learning Progress</h3>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">Total Words</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="knownCount" style="color: #4CAF50;">0</div>
+                    <div class="stat-label">Known</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="unknownCount" style="color: #f44336;">0</div>
+                    <div class="stat-label">Learning</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="newCount" style="color: #FF9800;">0</div>
+                    <div class="stat-label">New</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Saved Words Section -->
+        <div class="section">
+            <h3>📚 Vocabulary List</h3>
+            <div id="wordList" class="word-list">
+                <div class="empty-list">No words saved yet. Add some words above or import a CSV file!</div>
+            </div>
+        </div>
+        
+        <!-- Flashcard Section -->
+        <div class="section">
+            <h3>🎴 Flashcard Study Mode</h3>
+            <div id="flashcardSection">
+                <div class="placeholder">Add words to start studying with flashcards</div>
+            </div>
+        </div>
+        
+        <!-- Game Section -->
+        <div class="section">
+            <h3>🎮 Word Puzzle Game</h3>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <button class="mode-switch" onclick="toggleGameMode()" id="gameModeBtn">
+                    🎯 Switch to Hint Mode
+                </button>
+                <button class="hint-mode-btn" onclick="startRandomHintGame()">
+                    🎲 Random Word with Hint
+                </button>
+                <div style="margin-top: 10px; font-size: 14px; color: #666;" id="gameModeDescription">
+                    Current: Normal Mode - Guess the word from blanks only
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-bottom: 15px;" id="gameControls" style="display: none;">
+            </div>
+            
+            <div class="puzzle-section">
+                <div id="puzzleDisplay" class="placeholder">Select a word from your vocabulary list to start the puzzle game</div>
+            </div>
+            
+            <!-- MEANING DISPLAY FOR RANDOM GAME -->
+            <div style="margin: 20px 0; padding: 20px; background: #e8f5e8; border: 3px solid #4CAF50; border-radius: 8px; font-size: 18px; text-align: center;">
+                <strong>💡 HINT - MEANING:</strong> <span id="wordMeaning">Click "Random Word with Hint" to start the game</span>
+            </div>
+            
+            <div class="guess-section" id="guessSection">
+                <div style="margin: 15px 0;">
+                    <label for="guessInput">Your guess:</label><br>
+                    <input type="text" id="guessInput" placeholder="Type the complete word here...">
+                </div>
+                <button class="check-btn" onclick="checkGuess()">✅ Check Answer</button>
+                <button class="new-game-btn" onclick="newPuzzle()">🔄 New Puzzle</button>
+            </div>
+            
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        let originalWord = '';
+        let originalMeaning = '';
+        let blankedPattern = '';
+        let savedWords = []; // Array of {word: string, meaning: string, dateAdded: string, status: 'new'|'known'|'unknown'}
+        let currentFlashcardIndex = 0;
+        let lastSavedFilename = ''; // Track the last saved filename
+        let gameMode = 'normal'; // 'normal' or 'hint'
+        
+        function saveWord() {
+            const wordInput = document.getElementById('wordInput');
+            const meaningInput = document.getElementById('meaningInput');
+            const word = wordInput.value.trim().toLowerCase();
+            const meaning = meaningInput.value.trim();
+            
+            if (!word) {
+                showNotification('Please enter a word!', 'error');
+                return;
+            }
+            
+            if (!meaning) {
+                showNotification('Please enter a meaning!', 'error');
+                return;
+            }
+            
+            if (!/^[a-zA-Z\s]+$/.test(word)) {
+                showNotification('Word should contain only letters!', 'error');
+                return;
+            }
+            
+            if (savedWords.some(item => item.word === word)) {
+                showNotification('Word already exists in your vocabulary!', 'error');
+                return;
+            }
+            
+            const newWord = {
+                word: word,
+                meaning: meaning,
+                dateAdded: new Date().toLocaleDateString(),
+                status: 'new'
+            };
+            
+            savedWords.push(newWord);
+            wordInput.value = '';
+            meaningInput.value = '';
+            updateWordList();
+            updateStats();
+            updateSaveButton();
+            
+            // Automatically start flashcard study with the new word
+            currentFlashcardIndex = savedWords.length - 1;
+            showCurrentFlashcard();
+            
+            showNotification(`Word "${word}" added! Study it with the flashcard below.`, 'success');
+        }
+        
+        function deleteWord(word) {
+            const index = savedWords.findIndex(item => item.word === word);
+            if (index > -1) {
+                savedWords.splice(index, 1);
+                updateWordList();
+                updateStats();
+                
+                // Update flashcard if needed
+                if (savedWords.length === 0) {
+                    document.getElementById('flashcardSection').innerHTML = 
+                        '<div class="placeholder">Add words to start studying with flashcards</div>';
+                } else {
+                    currentFlashcardIndex = Math.min(currentFlashcardIndex, savedWords.length - 1);
+                    showCurrentFlashcard();
+                }
+                
+                // Clear puzzle section if the deleted word was being used
+                const puzzleDisplay = document.getElementById('puzzleDisplay');
+                if (originalWord === word.replace(/\s+/g, '')) {
+                    puzzleDisplay.innerHTML = '<div class="placeholder">Select a word from your vocabulary list to start the puzzle game</div>';
+                    document.getElementById('guessSection').style.display = 'none';
+                    document.getElementById('result').innerHTML = '';
+                    originalWord = '';
+                    originalMeaning = '';
+                }
+                
+                showNotification(`Word "${word}" deleted!`, 'success');
+            }
+        }
+        
+        function updateWordList() {
+            const wordList = document.getElementById('wordList');
+            
+            if (savedWords.length === 0) {
+                wordList.innerHTML = '<div class="empty-list">No words saved yet. Add some words above or import a CSV file!</div>';
+                return;
+            }
+            
+            let html = '';
+            savedWords.forEach((item, index) => {
+                const statusClass = `status-${item.status}`;
+                const statusText = item.status === 'new' ? 'New' : 
+                                 item.status === 'known' ? '✓ Known' : '○ Learning';
+                
+                html += `
+                    <div class="word-item">
+                        <div class="word-info-container">
+                            <div class="word-number">${index + 1}.</div>
+                            <div class="word-info" onclick="selectWordForPuzzle('${item.word}', '${item.meaning.replace(/'/g, "&#39;")}')">
+                                <div class="word-text">${item.word}</div>
+                                <div class="word-status ${statusClass}">${statusText} • ${item.dateAdded}</div>
+                            </div>
+                        </div>
+                        <div class="word-actions">
+                            <button class="puzzle-btn" onclick="selectWordForPuzzle('${item.word}', '${item.meaning.replace(/'/g, "&#39;")}')">🎯</button>
+                            <button class="delete-btn" onclick="deleteWord('${item.word}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            wordList.innerHTML = html;
+        }
+        
+        function updateStats() {
+            const totalCount = savedWords.length;
+            const knownCount = savedWords.filter(word => word.status === 'known').length;
+            const unknownCount = savedWords.filter(word => word.status === 'unknown').length;
+            const newCount = savedWords.filter(word => word.status === 'new').length;
+            
+            document.getElementById('totalCount').textContent = totalCount;
+            document.getElementById('knownCount').textContent = knownCount;
+            document.getElementById('unknownCount').textContent = unknownCount;
+            document.getElementById('newCount').textContent = newCount;
+        }
+        
+        function showCurrentFlashcard() {
+            if (savedWords.length === 0) return;
+            
+            const word = savedWords[currentFlashcardIndex];
+            const flashcardSection = document.getElementById('flashcardSection');
+            
+            flashcardSection.innerHTML = `
+                <div class="flashcard-navigation">
+                    <button class="next-btn" onclick="previousFlashcard()" ${currentFlashcardIndex === 0 ? 'disabled' : ''}>← Previous</button>
+                    <div class="flashcard-counter">Card ${currentFlashcardIndex + 1} of ${savedWords.length}</div>
+                    <button class="next-btn" onclick="nextFlashcard()" ${currentFlashcardIndex === savedWords.length - 1 ? 'disabled' : ''}>Next →</button>
+                </div>
+                <div class="flashcard" onclick="toggleMeaning()">
+                    <div class="flashcard-word">${word.word}</div>
+                    <div class="flashcard-meaning" id="flashcardMeaning">${word.meaning}</div>
+                    <div style="font-size: 14px; color: #999; margin-top: 10px;">
+                        Click to reveal meaning
+                    </div>
+                    <div class="flashcard-controls" id="flashcardControls">
+                        <div style="margin-bottom: 10px; font-weight: bold;">Do you know this word?</div>
+                        <button class="yes-btn" onclick="markAsKnown(event)">✓ Yes, I know it</button>
+                        <button class="no-btn" onclick="markAsUnknown(event)">✗ No, I'm learning</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function toggleMeaning() {
+            const meaningDiv = document.getElementById('flashcardMeaning');
+            const controls = document.getElementById('flashcardControls');
+            const instructionText = meaningDiv.parentElement.querySelector('div:nth-last-child(2)');
+            
+            if (meaningDiv && controls) {
+                meaningDiv.classList.toggle('show');
+                controls.classList.toggle('show');
+                instructionText.textContent = meaningDiv.classList.contains('show') ? 
+                    'Now rate your knowledge:' : 'Click to reveal meaning';
+            }
+        }
+        
+        function markAsKnown(event) {
+            event.stopPropagation();
+            savedWords[currentFlashcardIndex].status = 'known';
+            updateWordList();
+            updateStats();
+            updateSaveButton();
+            showNotification('Marked as known! Great job! 🎉', 'success');
+            nextFlashcard();
+        }
+        
+        function markAsUnknown(event) {
+            event.stopPropagation();
+            savedWords[currentFlashcardIndex].status = 'unknown';
+            updateWordList();
+            updateStats();
+            updateSaveButton();
+            showNotification('Marked for more practice. Keep studying! 📚', 'success');
+            nextFlashcard();
+        }
+        
+        function nextFlashcard() {
+            if (currentFlashcardIndex < savedWords.length - 1) {
+                currentFlashcardIndex++;
+                showCurrentFlashcard();
+            }
+        }
+        
+        function previousFlashcard() {
+            if (currentFlashcardIndex > 0) {
+                currentFlashcardIndex--;
+                showCurrentFlashcard();
+            }
+        }
+        
+        function exportWords() {
+            const filename = document.getElementById('filenameInput').value.trim() || 'vocabulary';
+            
+            if (savedWords.length === 0) {
+                showNotification('No words to export!', 'error');
+                return;
+            }
+            
+            let csvContent = 'Number,Word,Meaning,Date Added,Knowledge Status\n';
+            savedWords.forEach((item, index) => {
+                const escapedMeaning = item.meaning.replace(/"/g, '""');
+                csvContent += `${index + 1},"${item.word}","${escapedMeaning}","${item.dateAdded}","${item.status}"\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // Update last saved filename
+            lastSavedFilename = filename;
+            updateSaveButton();
+            updateLastSavedInfo();
+            
+            showNotification(`Vocabulary exported to "${filename}.csv"!`, 'success');
+        }
+        
+        function saveToFile() {
+            const filename = lastSavedFilename || document.getElementById('filenameInput').value.trim() || 'vocabulary';
+            
+            if (savedWords.length === 0) {
+                showNotification('No words to save!', 'error');
+                return;
+            }
+            
+            let csvContent = 'Number,Word,Meaning,Date Added,Knowledge Status\n';
+            savedWords.forEach((item, index) => {
+                const escapedMeaning = item.meaning.replace(/"/g, '""');
+                csvContent += `${index + 1},"${item.word}","${escapedMeaning}","${item.dateAdded}","${item.status}"\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // Update last saved filename
+            lastSavedFilename = filename;
+            updateSaveButton();
+            updateLastSavedInfo();
+            
+            showNotification(`Quick save complete! "${filename}.csv" downloaded. Replace your original file to keep progress.`, 'success');
+        }
+        
+        function updateSaveButton() {
+            const saveBtn = document.getElementById('saveFileBtn');
+            if (savedWords.length > 0) {
+                saveBtn.disabled = false;
+                const filename = lastSavedFilename || document.getElementById('filenameInput').value.trim() || 'vocabulary';
+                saveBtn.title = `Save progress to ${filename}.csv`;
+            } else {
+                saveBtn.disabled = true;
+                saveBtn.title = 'Add words first to enable saving';
+            }
+        }
+        
+        function updateLastSavedInfo() {
+            const infoDiv = document.getElementById('lastSavedInfo');
+            if (lastSavedFilename) {
+                const now = new Date().toLocaleTimeString();
+                infoDiv.innerHTML = `Last quick save: <strong>${lastSavedFilename}.csv</strong> at ${now}<br>
+                                   <small>💡 Tip: Replace your original file with the downloaded one to keep your progress.</small>`;
+            } else {
+                infoDiv.textContent = '';
+            }
+        }
+        
+        function importWords() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const csvContent = e.target.result;
+                    console.log('CSV Content:', csvContent); // Debug log
+                    
+                    const lines = csvContent.split('\n').filter(line => line.trim());
+                    
+                    if (lines.length < 2) {
+                        showNotification('CSV file appears to be empty or invalid!', 'error');
+                        return;
+                    }
+                    
+                    const wordsToImport = [];
+                    
+                    // Skip header row and process data rows
+                    for (let i = 1; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue;
+                        
+                        console.log('Processing line:', line); // Debug log
+                        
+                        // Split by comma, handling quoted strings
+                        const csvParts = [];
+                        let current = '';
+                        let inQuotes = false;
+                        
+                        for (let j = 0; j < line.length; j++) {
+                            const char = line[j];
+                            if (char === '"') {
+                                inQuotes = !inQuotes;
+                            } else if (char === ',' && !inQuotes) {
+                                csvParts.push(current.trim().replace(/^"|"$/g, ''));
+                                current = '';
+                            } else {
+                                current += char;
+                            }
+                        }
+                        csvParts.push(current.trim().replace(/^"|"$/g, ''));
+                        
+                        console.log('CSV Parts:', csvParts); // Debug log
+                        
+                        if (csvParts.length >= 3) {
+                            const word = csvParts[1] ? csvParts[1].toLowerCase() : '';
+                            const meaning = csvParts[2] || '';
+                            const dateAdded = csvParts[3] || new Date().toLocaleDateString();
+                            const status = csvParts[4] || 'new';
+                            
+                            if (word && meaning && /^[a-zA-Z\s]+$/.test(word)) {
+                                wordsToImport.push({ 
+                                    word: word, 
+                                    meaning: meaning,
+                                    dateAdded: dateAdded,
+                                    status: ['new', 'known', 'unknown'].includes(status) ? status : 'new'
+                                });
+                            }
+                        }
+                    }
+                    
+                    console.log('Words to import:', wordsToImport); // Debug log
+                    
+                    if (wordsToImport.length === 0) {
+                        showNotification('No valid words found in the CSV file!', 'error');
+                        return;
+                    }
+                    
+                    // Add new words (avoid duplicates)
+                    let newWordsCount = 0;
+                    wordsToImport.forEach(item => {
+                        if (!savedWords.some(existing => existing.word === item.word)) {
+                            savedWords.push(item);
+                            newWordsCount++;
+                        }
+                    });
+                    
+                    updateWordList();
+                    updateStats();
+                    updateSaveButton();
+                    
+                    if (savedWords.length > 0) {
+                        currentFlashcardIndex = 0;
+                        showCurrentFlashcard();
+                    }
+                    
+                    // Set the imported filename as the last saved filename
+                    const filenameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+                    lastSavedFilename = filenameWithoutExt;
+                    updateSaveButton();
+                    updateLastSavedInfo();
+                    
+                    showNotification(`Imported ${newWordsCount} new words! (${wordsToImport.length - newWordsCount} duplicates skipped)`, 'success');
+                    
+                } catch (error) {
+                    console.error('Import error:', error); // Debug log
+                    showNotification('Error reading CSV file. Please check the format: Number,Word,Meaning,Date,Status', 'error');
+                }
+            };
+            
+            reader.readAsText(file);
+            fileInput.value = ''; // Reset file input
+        }
+        
+        function generateBlankedWord() {
+            const input = document.getElementById('wordInput');
+            const puzzleDisplay = document.getElementById('puzzleDisplay');
+            const guessSection = document.getElementById('guessSection');
+            const result = document.getElementById('result');
+            const meaningHint = document.getElementById('meaningHint');
+            const word = input.value.trim().toLowerCase();
+            
+            result.innerHTML = '';
+            meaningHint.style.display = 'none';
+            
+            if (!word) {
+                puzzleDisplay.innerHTML = '<span class="placeholder">Please select a word from your vocabulary!</span>';
+                guessSection.style.display = 'none';
+                return;
+            }
+            
+            if (!/^[a-zA-Z\s]+$/.test(word)) {
+                puzzleDisplay.innerHTML = '<span class="placeholder">Word should contain only letters!</span>';
+                guessSection.style.display = 'none';
+                return;
+            }
+            
+            originalWord = word.replace(/\s+/g, '');
+            
+            let blankedWord = '';
+            let visibleCount = 0;
+            let hiddenCount = 0;
+            
+            for (let i = 0; i < originalWord.length; i++) {
+                if (Math.random() < 0.4) {
+                    blankedWord += originalWord[i];
+                    visibleCount++;
+                } else {
+                    blankedWord += '-';
+                    hiddenCount++;
+                }
+            }
+            
+            if (visibleCount === 0) {
+                blankedWord = originalWord[0] + blankedWord.substring(1);
+            } else if (hiddenCount === 0) {
+                blankedWord = blankedWord.substring(0, originalWord.length - 1) + '-';
+            }
+            
+            blankedPattern = blankedWord;
+            
+            puzzleDisplay.innerHTML = `<div class="blanked-word">${blankedWord}</div>`;
+            
+            // Show hint in hint mode - Force display
+            console.log('Checking hint display - Mode:', gameMode, 'Meaning:', originalMeaning); // Debug
+            const hintElement = document.getElementById('meaningHint');
+            const hintTextElement = document.getElementById('hintText');
+            
+            if (gameMode === 'hint' && originalMeaning && originalMeaning.trim() !== '') {
+                hintElement.style.display = 'block';
+                hintElement.style.visibility = 'visible';
+                hintTextElement.textContent = originalMeaning;
+                console.log('Hint displayed:', originalMeaning); // Debug
+                
+                // Force a style update
+                hintElement.offsetHeight; // Trigger reflow
+            } else {
+                hintElement.style.display = 'none';
+                console.log('Hint hidden - Mode:', gameMode, 'HasMeaning:', !!originalMeaning); // Debug
+            }
+            
+            guessSection.style.display = 'block';
+            
+            document.getElementById('guessInput').value = '';
+            document.getElementById('guessInput').focus();
+        }
+        
+        function toggleGameMode() {
+            const gameModeBtn = document.getElementById('gameModeBtn');
+            const gameModeDescription = document.getElementById('gameModeDescription');
+            
+            if (gameMode === 'normal') {
+                gameMode = 'hint';
+                gameModeBtn.textContent = '🎯 Switch to Normal Mode';
+                gameModeDescription.textContent = 'Current: Hint Mode - See meanings as clues';
+            } else {
+                gameMode = 'normal';
+                gameModeBtn.textContent = '🎯 Switch to Hint Mode';
+                gameModeDescription.textContent = 'Current: Normal Mode - Guess the word from blanks only';
+                
+                // Clear the meaning display in normal mode
+                document.getElementById('wordMeaning').textContent = 'Normal mode - no hints shown';
+            }
+        }
+        
+        function startRandomHintGame() {
+            if (savedWords.length === 0) {
+                showNotification('Add some words to your vocabulary first!', 'error');
+                document.getElementById('wordMeaning').textContent = 'No words in vocabulary - add some words first!';
+                return;
+            }
+            
+            // Select a random word
+            const randomIndex = Math.floor(Math.random() * savedWords.length);
+            const randomWord = savedWords[randomIndex];
+            
+            // Set up the game
+            document.getElementById('wordInput').value = randomWord.word;
+            originalMeaning = randomWord.meaning;
+            
+            // Update the meaning display - show meaning only in hint mode
+            const meaningElement = document.getElementById('wordMeaning');
+            if (meaningElement) {
+                if (gameMode === 'hint') {
+                    meaningElement.textContent = originalMeaning || 'No meaning available for this word';
+                } else {
+                    meaningElement.textContent = 'Switch to Hint Mode to see meanings';
+                }
+            }
+            
+            // Generate the puzzle
+            generateBlankedWord();
+            
+            // Scroll to puzzle section
+            document.querySelector('#puzzleDisplay').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+        }
+        
+        function checkGuess() {
+            const guessInput = document.getElementById('guessInput');
+            const result = document.getElementById('result');
+            const guess = guessInput.value.trim().toLowerCase().replace(/\s+/g, '');
+            
+            if (!guess) {
+                result.innerHTML = '<div class="incorrect">Please enter your guess!</div>';
+                return;
+            }
+            
+            if (guess === originalWord) {
+                const meaningText = originalMeaning ? `<br><small><strong>Meaning:</strong> ${originalMeaning}</small>` : '';
+                result.innerHTML = `<div class="correct">🎉 Correct! Well done!${meaningText}</div>`;
+            } else {
+                const meaningText = originalMeaning ? `<br><small><strong>Meaning:</strong> ${originalMeaning}</small>` : '';
+                result.innerHTML = `<div class="incorrect">❌ Incorrect. The word was: <strong>${originalWord}</strong>${meaningText}</div>`;
+            }
+        }
+        
+        function newPuzzle() {
+            // Always generate a new random word for the hint game
+            startRandomHintGame();
+        }
+        
+        function selectWordForPuzzle(word, meaning) {
+            document.getElementById('wordInput').value = word;
+            originalMeaning = meaning;
+            generateBlankedWord();
+            
+            // Scroll to puzzle section
+            document.querySelector('#puzzleDisplay').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+        }
+        
+        function showNotification(message, type) {
+            const notification = document.getElementById('fileNotification');
+            notification.innerHTML = `<div class="notification ${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                notification.innerHTML = '';
+            }, 4000);
+        }
+        
+        // Event listeners
+        document.getElementById('wordInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                generateBlankedWord();
+            }
+        });
+        
+        document.getElementById('meaningInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                saveWord();
+            }
+        });
+        
+        document.getElementById('guessInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                checkGuess();
+            }
+        });
+        
+        function exportWords() {
+            const filename = document.getElementById('filenameInput').value.trim() || 'vocabulary';
+            
+            if (savedWords.length === 0) {
+                showNotification('No words to export!', 'error');
+                return;
+            }
+            
+            let csvContent = 'Number,Word,Meaning,Date Added,Knowledge Status\n';
+            savedWords.forEach((item, index) => {
+                const escapedMeaning = item.meaning.replace(/"/g, '""');
+                csvContent += `${index + 1},"${item.word}","${escapedMeaning}","${item.dateAdded}","${item.status}"\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification(`Vocabulary exported to "${filename}.csv"!`, 'success');
+        }
+        
+        function importWords() {
+          
+    const fileInput = document.getElementById('fileInput');
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const csvContent = e.target.result;
+            const lines = csvContent.split('\n').filter(line => line.trim());
+
+            if (lines.length < 2) {
+                showNotification('CSV file appears to be empty or invalid!', 'error');
+                return;
+            }
+
+            const wordsToImport = [];
+
+            // Skip header row and process data rows
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                const csvParts = [];
+                let current = '';
+                let inQuotes = false;
+
+                for (let j = 0; j < line.length; j++) {
+                    const char = line[j];
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        csvParts.push(current.trim().replace(/^"|"$/g, ''));
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                csvParts.push(current.trim().replace(/^"|"$/g, ''));
+
+                if (csvParts.length >= 3) {
+                    const word = (csvParts[1] || '').toLowerCase();
+                    const meaning = csvParts[2] || '';
+                    const dateAdded = csvParts[3] || new Date().toLocaleDateString();
+                    const status = csvParts[4] || 'new';
+
+                    if (word && meaning) {
+                        wordsToImport.push({
+                            word,
+                            meaning,
+                            dateAdded,
+                            status: ['new', 'known', 'unknown'].includes(status) ? status : 'new'
+                        });
+                    }
+                }
+            }
+
+            if (wordsToImport.length === 0) {
+                showNotification('No valid words found in the CSV file!', 'error');
+                return;
+            }
+
+            let newWordsCount = 0;
+            wordsToImport.forEach(item => {
+                if (!savedWords.some(existing => existing.word === item.word)) {
+                    savedWords.push(item);
+                    newWordsCount++;
+                }
+            });
+
+            updateWordList();
+            updateStats();
+            updateSaveButton();
+
+            if (savedWords.length > 0) {
+                currentFlashcardIndex = 0;
+                showCurrentFlashcard();
+            }
+
+            const filenameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+            lastSavedFilename = filenameWithoutExt;
+            updateSaveButton();
+            updateLastSavedInfo();
+
+            showNotification(
+                `Imported ${newWordsCount} new words! (${wordsToImport.length - newWordsCount} duplicates skipped)`,
+                'success'
+            );
+
+        } catch (error) {
+            console.error('Import error:', error);
+            showNotification(
+                'Error reading CSV file. Please check the format: Number,Word,Meaning,Date,Status',
+                'error'
+            );
+        }
+    };
+    reader.readAsText(file);
+    fileInput.value = '';
+}
+
+        
+        function showNotification(message, type) {
+            const notification = document.getElementById('fileNotification');
+            notification.innerHTML = `<div class="notification ${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                notification.innerHTML = '';
+            }, 4000);
+        }
+        
+        function generateBlankedWord() {
+            const input = document.getElementById('wordInput');
+            const puzzleDisplay = document.getElementById('puzzleDisplay');
+            const guessSection = document.getElementById('guessSection');
+            const result = document.getElementById('result');
+            const word = input.value.trim().toLowerCase();
+            
+            result.innerHTML = '';
+            
+            if (!word) {
+                puzzleDisplay.innerHTML = '<span class="placeholder">Please select a word from your vocabulary!</span>';
+                guessSection.style.display = 'none';
+                return;
+            }
+            
+            if (!/^[a-zA-Z\s]+$/.test(word)) {
+                puzzleDisplay.innerHTML = '<span class="placeholder">Word should contain only letters!</span>';
+                guessSection.style.display = 'none';
+                return;
+            }
+            
+            originalWord = word.replace(/\s+/g, '');
+            
+            let blankedWord = '';
+            let visibleCount = 0;
+            let hiddenCount = 0;
+            
+            for (let i = 0; i < originalWord.length; i++) {
+                if (Math.random() < 0.4) {
+                    blankedWord += originalWord[i];
+                    visibleCount++;
+                } else {
+                    blankedWord += '-';
+                    hiddenCount++;
+                }
+            }
+            
+            if (visibleCount === 0) {
+                blankedWord = originalWord[0] + blankedWord.substring(1);
+            } else if (hiddenCount === 0) {
+                blankedWord = blankedWord.substring(0, originalWord.length - 1) + '-';
+            }
+            
+            blankedPattern = blankedWord;
+            
+            puzzleDisplay.innerHTML = `<div class="blanked-word">${blankedWord}</div>`;
+            guessSection.style.display = 'block';
+            
+            document.getElementById('guessInput').value = '';
+            document.getElementById('guessInput').focus();
+        }
+        
+        function checkGuess() {
+            const guessInput = document.getElementById('guessInput');
+            const result = document.getElementById('result');
+            const guess = guessInput.value.trim().toLowerCase().replace(/\s+/g, '');
+            
+            if (!guess) {
+                result.innerHTML = '<div class="incorrect">Please enter your guess!</div>';
+                return;
+            }
+            
+            if (guess === originalWord) {
+                const meaningText = originalMeaning ? `<br><small><strong>Meaning:</strong> ${originalMeaning}</small>` : '';
+                result.innerHTML = `<div class="correct">🎉 Correct! Well done!${meaningText}</div>`;
+            } else {
+                const meaningText = originalMeaning ? `<br><small><strong>Meaning:</strong> ${originalMeaning}</small>` : '';
+                result.innerHTML = `<div class="incorrect">❌ Incorrect. The word was: <strong>${originalWord}</strong>${meaningText}</div>`;
+            }
+        }
+        
+        function newPuzzle() {
+            generateBlankedWord();
+        }
+        
+        // Event listeners
+        document.getElementById('wordInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                generateBlankedWord();
+            }
+        });
+        
+        document.getElementById('meaningInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                saveWord();
+            }
+        });
+        
+        document.getElementById('guessInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                checkGuess();
+            }
+        });
+        
+        // Initialize the app
+        updateWordList();
+        updateStats();
+        updateSaveButton();
+    </script>
+</body>
+</html>

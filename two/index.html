@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blocks & Event Listeners</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .demo-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        
+        button {
+            background: #afcfb0;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+
+        buttonone{
+            background: #06fbf7;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+        
+        .danger-btn {
+            background: #f44336;
+        }
+        
+        .danger-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .info-btn {
+            background: #2196F3;
+        }
+        
+        .info-btn:hover {
+            background: #1976D2;
+        }
+        
+        #output {
+            background: #333;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin-top: 20px;
+            min-height: 100px;
+            border: 2px solid #555;
+        }
+        
+        input[type="text"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 200px;
+            margin: 5px;
+        }
+        
+        .code-example {
+            background: #f4f4f4;
+            border-left: 4px solid #4CAF50;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        
+        .highlight {
+            background: yellow;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 JavaScript Blocks & Event Listeners</h1>
+        
+        <div class="demo-section">
+            <h3>1. Simple Click Events</h3>
+            <p>These buttons demonstrate basic event listeners:</p>
+            <button id="hello-btn">Say Hello</button>
+            <buttonone id="mybutton">mybutton</buttonone>
+            <button id="goodbye-btn" class="danger-btn">Say Goodbye</button>
+            <button id="time-btn" class="info-btn">Show Current Time</button>
+            
+            <div class="code-example">
+document.getElementById('hello-btn').addEventListener('click', function() {
+    // This is a function block that runs when clicked
+    logOutput('Hello from JavaScript! 👋');
+});
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3>2. Input Events</h3>
+            <p>Type in this input to see real-time events:</p>
+            <input type="text" id="text-input" placeholder="Type something...">
+            <button id="clear-input">Clear</button>
+            
+            <div class="code-example">
+document.getElementById('text-input').addEventListener('input', function(event) {
+    // This block runs every time you type
+    logOutput('You typed: ' + event.target.value);
+});
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3>3. Mouse Events</h3>
+            <p>Hover over this area and click around:</p>
+            <div id="mouse-area" style="background: #e3f2fd; padding: 30px; border-radius: 5px; text-align: center; cursor: pointer; border: 2px dashed #2196F3;">
+                <strong>Mouse Playground</strong><br>
+                Hover and click me!
+            </div>
+            
+            <div class="code-example">
+mouseArea.addEventListener('mouseenter', function() {
+    // Block that runs when mouse enters
+    this.style.background = '#ffeb3b';
+});
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3>4. Multiple Event Types</h3>
+            <p>This button responds to different events:</p>
+            <button id="multi-event-btn">Multi-Event Button</button>
+            
+            <div class="code-example">
+// Same element, different events, different function blocks
+btn.addEventListener('click', function() { /* click block */ });
+btn.addEventListener('mouseenter', function() { /* hover block */ });
+btn.addEventListener('mouseleave', function() { /* leave block */ });
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3>📺 Output Console</h3>
+            <button id="clear-output" class="danger-btn">Clear Output</button>
+            <div id="output">Ready to receive events... 🚀</div>
+        </div>
+    </div>
+
+    <script>
+        // Get the output element for logging
+        const output = document.getElementById('output');
+        
+        // Helper function to log messages (this is also a function block!)
+        function logOutput(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            output.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        // === BLOCK EXAMPLE 1: Simple Click Events ===
+        document.getElementById('hello-btn').addEventListener('click', function() {
+            // This entire function is a block of code
+            logOutput('Hello from JavaScript! 👋');
+        });
+
+        document.getElementById('mybutton').addEventListener('click', function() {
+            // This entire function is a block of code
+                document.body.style.background= "lightblue";
+
+        });
+
+        
+        
+        document.getElementById('goodbye-btn').addEventListener('click', function() {
+            // Another block - different button, different function
+            logOutput('Goodbye! See you later! 👋');
+        });
+        
+        document.getElementById('time-btn').addEventListener('click', function() {
+            // Block that gets current time
+            const now = new Date().toLocaleString();
+            logOutput('Current time: ' + now + ' ⏰');
+        });
+        
+        // === BLOCK EXAMPLE 2: Input Events ===
+        const textInput = document.getElementById('text-input');
+        
+        textInput.addEventListener('input', function(event) {
+            // This block runs every time the input changes
+            if (event.target.value.length > 0) {
+                logOutput('📝 You typed: "' + event.target.value + '"');
+            }
+        });
+        
+        textInput.addEventListener('focus', function() {
+            // Block that runs when input gets focus
+            logOutput('🎯 Input field focused!');
+        });
+        
+        textInput.addEventListener('blur', function() {
+            // Block that runs when input loses focus
+            logOutput('👋 Input field lost focus');
+        });
+        
+        document.getElementById('clear-input').addEventListener('click', function() {
+            // Block to clear the input
+            textInput.value = '';
+            logOutput('🧹 Input cleared!');
+        });
+        
+        // === BLOCK EXAMPLE 3: Mouse Events ===
+        const mouseArea = document.getElementById('mouse-area');
+        
+        mouseArea.addEventListener('mouseenter', function() {
+            // Block for mouse entering
+            this.style.background = '#ffeb3b';
+            this.style.transform = 'scale(1.05)';
+            this.style.transition = 'all 0.3s';
+            logOutput('🐭 Mouse entered the area!');
+        });
+        
+        mouseArea.addEventListener('mouseleave', function() {
+            // Block for mouse leaving
+            this.style.background = '#e3f2fd';
+            this.style.transform = 'scale(1)';
+            logOutput('🏃 Mouse left the area!');
+        });
+        
+        mouseArea.addEventListener('click', function(event) {
+            // Block for clicking
+            const x = event.offsetX;
+            const y = event.offsetY;
+            logOutput(`🖱️ Clicked at coordinates (${x}, ${y})`);
+        });
+        
+        // === BLOCK EXAMPLE 4: Multiple Event Types on One Element ===
+        const multiBtn = document.getElementById('multi-event-btn');
+        
+        multiBtn.addEventListener('click', function() {
+            // Click event block
+            logOutput('🖱️ Button was CLICKED!');
+        });
+        
+        multiBtn.addEventListener('mouseenter', function() {
+            // Hover event block
+            this.style.background = '#FF9800';
+            logOutput('👆 Hovering over multi-event button');
+        });
+        
+        multiBtn.addEventListener('mouseleave', function() {
+            // Mouse leave event block
+            this.style.background = '#4CAF50';
+            logOutput('👋 Stopped hovering over multi-event button');
+        });
+        
+        multiBtn.addEventListener('mousedown', function() {
+            // Mouse down event block
+            this.style.transform = 'scale(0.95)';
+            logOutput('⬇️ Button pressed down');
+        });
+        
+        multiBtn.addEventListener('mouseup', function() {
+            // Mouse up event block
+            this.style.transform = 'scale(1)';
+            logOutput('⬆️ Button released');
+        });
+        
+        // === Clear Output Function ===
+        document.getElementById('clear-output').addEventListener('click', function() {
+            // Block to clear the output
+            output.innerHTML = 'Output cleared! 🧹<br>';
+        });
+        
+        // === DEMONSTRATION OF DIFFERENT BLOCK TYPES ===
+        
+        // 1. If-else blocks
+        function demonstrateBlocks() {
+            const randomNum = Math.random();
+            
+            if (randomNum > 0.5) {
+                // This is a conditional block
+                logOutput('🎲 Random number was greater than 0.5: ' + randomNum.toFixed(3));
+            } else {
+                // This is another conditional block
+                logOutput('🎲 Random number was less than or equal to 0.5: ' + randomNum.toFixed(3));
+            }
+        }
+        
+        // 2. Loop blocks
+        function demonstrateLoop() {
+            logOutput('🔄 Starting loop demonstration:');
+            
+            for (let i = 1; i <= 3; i++) {
+                // This is a loop block - runs multiple times
+                setTimeout(function() {
+                    // This is also a block - inside setTimeout
+                    logOutput(`   Loop iteration ${i}`);
+                }, i * 500);
+            }
+        }
+        
+        // Add buttons to demonstrate these concepts
+        setTimeout(function() {
+            // Block that runs after a delay
+            const demoSection = document.querySelector('.demo-section:last-of-type');
+            const newSection = document.createElement('div');
+            newSection.className = 'demo-section';
+            newSection.innerHTML = `
+                <h3>5. Advanced Block Examples</h3>
+                <p>Try these more complex block demonstrations:</p>
+                <button onclick="demonstrateBlocks()">Random Number Block</button>
+                <button onclick="demonstrateLoop()" class="info-btn">Loop Block Demo</button>
+            `;
+            demoSection.parentNode.insertBefore(newSection, demoSection);
+        }, 1000);
+        
+        // Initial welcome message
+        logOutput('🎉 Welcome! Try clicking buttons and interacting with elements above!');
+        logOutput('👀 Watch this console to see how events trigger function blocks');
+    </script>
+</body>
+</html>
